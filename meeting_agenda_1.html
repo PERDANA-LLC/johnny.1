@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Agenda 1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#04091a',
+                        deepblue: '#0a1636',
+                        royal: '#132a63',
+                        sapphire: '#1d4ed8',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for rich dark blue gradient, glassmorphism, and smooth transitions */
+        body {
+            background: radial-gradient(circle at 15% 10%, #153275 0%, #091534 45%, #030712 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Ambient glowing orbs */
+        .ambient-orb-1 {
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(29, 78, 216, 0) 70%);
+        }
+        .ambient-orb-2 {
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, rgba(15, 23, 42, 0) 70%);
+        }
+
+        /* Glassmorphism cards */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(19, 42, 99, 0.42) 0%, rgba(8, 18, 45, 0.65) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 10px 35px -5px rgba(2, 6, 23, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 16px 40px -5px rgba(14, 165, 233, 0.18), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .glass-card.section-completed {
+            border-color: rgba(34, 211, 238, 0.45);
+            background: linear-gradient(145deg, rgba(14, 116, 144, 0.22) 0%, rgba(8, 18, 45, 0.72) 100%);
+        }
+
+        /* Sub-item rows */
+        .sub-item {
+            background: rgba(10, 22, 54, 0.55);
+            border: 1px solid rgba(99, 102, 241, 0.16);
+            transition: all 0.22s ease;
+        }
+
+        .sub-item:hover {
+            background: rgba(23, 48, 110, 0.65);
+            border-color: rgba(56, 189, 248, 0.38);
+            transform: translateX(4px);
+        }
+
+        .sub-item.checked {
+            background: rgba(8, 51, 68, 0.42);
+            border-color: rgba(34, 211, 238, 0.32);
+        }
+
+        /* Custom checkbox styling */
+        .custom-checkbox {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Focus Mode transitions */
+        body.focus-mode .non-focus-ui {
+            opacity: 0;
+            pointer-events: none;
+            height: 0;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.focus-mode .agenda-container {
+            max-width: 56rem;
+            padding-top: 2.5rem;
+        }
+
+        body.focus-mode .glass-card {
+            padding: 2rem;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #04091a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e3a8a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0284c7;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 relative">
+
+    <!-- Ambient Background Glow Effects -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="ambient-orb-1 absolute -top-32 -left-32 w-[36rem] h-[36rem] rounded-full animate-pulse-slow"></div>
+        <div class="ambient-orb-2 absolute top-1/2 -right-32 w-[40rem] h-[40rem] rounded-full animate-pulse-slow" style="animation-delay: 3s;"></div>
+    </div>
+
+    <!-- Top Sticky Progress & Controls Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#050c21]/80 border-b border-cyan-500/20 shadow-lg shadow-black/40">
+        <!-- Live Progress Line at Very Top -->
+        <div class="w-full h-1.5 bg-slate-900/90 overflow-hidden">
+            <div id="top-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-blue-400 to-cyan-300 transition-all duration-500 ease-out shadow-[0_0_12px_rgba(34,211,238,0.8)]" style="width: 0%;"></div>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Left: Status Pill & Progress Counter -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold tracking-wide uppercase">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    <span>Live Session</span>
+                </div>
+                <div class="text-sm text-slate-300 font-medium">
+                    Progress: <span id="progress-text" class="text-cyan-300 font-bold">0%</span>
+                    <span id="items-count-text" class="text-slate-400 text-xs ml-1">(0/7 topics)</span>
+                </div>
+            </div>
+
+            <!-- Right: Action Buttons -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="toggle-notes-all-btn" onclick="toggleAllNotes()" class="non-focus-ui inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-indigo-200 bg-indigo-950/60 hover:bg-indigo-900/70 border border-indigo-400/25 hover:border-indigo-400/50 transition-all cursor-pointer">
+                    <i data-lucide="notebook-pen" class="w-4 h-4 text-indigo-300"></i>
+                    <span id="toggle-notes-all-label">Expand Notes</span>
+                </button>
+
+                <button id="focus-mode-btn" onclick="toggleFocusMode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-cyan-100 bg-gradient-to-r from-blue-600/40 to-cyan-600/40 hover:from-blue-600/60 hover:to-cyan-600/60 border border-cyan-400/40 shadow-sm shadow-cyan-500/10 transition-all cursor-pointer">
+                    <i id="focus-icon" data-lucide="maximize-2" class="w-4 h-4 text-cyan-300"></i>
+                    <span id="focus-label">Presentation Mode</span>
+                </button>
+
+                <button onclick="openResetModal()" class="non-focus-ui inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-slate-900/70 hover:bg-rose-950/50 border border-slate-700/70 hover:border-rose-500/40 transition-all cursor-pointer" title="Reset all checkmarks and notes">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Reset Progress</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Agenda Content -->
+    <main class="agenda-container relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-20 transition-all duration-300">
+        
+        <!-- Hero Title Header -->
+        <div class="text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-950/80 border border-blue-400/30 text-blue-200 text-xs font-medium mb-4 shadow-inner">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span id="current-date-display">Session Overview</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-cyan-300 drop-shadow-sm">
+                Meeting Agenda 1
+            </h1>
+            <p class="non-focus-ui mt-3 text-sm sm:text-base text-blue-200/75 max-w-xl mx-auto">
+                Click any item or section header to mark it complete during the discussion, or open presenter notes to capture live takeaways.
+            </p>
+        </div>
+
+        <!-- Agenda Sections Container -->
+        <div id="agenda-sections" class="space-y-6 sm:space-y-8">
+            <!-- Rendered dynamically via JavaScript -->
+        </div>
+
+        <!-- Completion Celebration Banner (Hidden until 100%) -->
+        <div id="completion-banner" class="hidden mt-10 glass-card rounded-2xl p-6 text-center border-cyan-400/50 bg-gradient-to-r from-cyan-950/60 via-blue-950/70 to-indigo-950/60">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center mx-auto mb-3 text-cyan-300">
+                <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">All Agenda Items Covered!</h3>
+            <p class="text-sm text-blue-200/80 mt-1 max-w-md mx-auto">
+                Every topic in Meeting Agenda 1 has been checked off. You can export your session notes or reset progress for the next meeting.
+            </p>
+            <div class="mt-4 flex justify-center gap-3">
+                <button onclick="copySummaryToClipboard()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 transition-all cursor-pointer">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span id="copy-btn-label">Copy Meeting Summary</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Reset Confirmation Modal (No alert/confirm used) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="glass-card max-w-md w-full rounded-2xl p-6 border border-cyan-400/30 shadow-2xl">
+            <div class="flex items-center gap-3 text-amber-300 mb-3">
+                <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Reset Meeting Progress?</h3>
+            </div>
+            <p class="text-sm text-blue-100/80 leading-relaxed mb-6">
+                This will uncheck all completed agenda items and restore the default presenter talking points. Are you sure you want to reset?
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 transition-all cursor-pointer">
+                    Cancel
+                </button>
+                <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 shadow-lg shadow-cyan-500/25 transition-all cursor-pointer">
+                    Yes, Reset All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Exact agenda data structure with tailored icons and default presenter talking points
+        const defaultAgendaData = [
+            {
+                id: 'sec-1',
+                number: '1',
+                title: 'What tools are available?',
+                icon: 'wrench',
+                accentColor: 'cyan',
+                notesOpen: false,
+                notes: '• Introduce how these two tools work together as a modern workflow.\n• Google Doc is where we write, store, and share our work.\n• Gemini AI acts as our research assistant and study partner.',
+                items: [
+                    { id: 'item-1-1', num: '1', label: 'Google Doc', icon: 'file-text', checked: false },
+                    { id: 'item-1-2', num: '2', label: 'Gemini AI', icon: 'sparkles', checked: false }
+                ]
+            },
+            {
+                id: 'sec-2',
+                number: '2',
+                title: 'Who is the audience?',
+                icon: 'users',
+                accentColor: 'indigo',
+                notesOpen: false,
+                notes: '• Tailor examples and pace to fit everyone in the room.\n• Johnny: Practical, clear steps with real-world applications.\n• His Grand Daughter: Engaging, interactive, and intuitive tech workflows.\n• Radio Station: Structured, broadcast-ready research and clear communication.',
+                items: [
+                    { id: 'item-2-1', num: '1', label: 'Johnny', icon: 'user', checked: false },
+                    { id: 'item-2-2', num: '2', label: 'His Grand Daughter', icon: 'heart-handshake', checked: false },
+                    { id: 'item-2-3', num: '3', label: 'Radio Station', icon: 'radio', checked: false }
+                ]
+            },
+            {
+                id: 'sec-3',
+                number: '3',
+                title: 'What does the audience want to learn?',
+                icon: 'graduation-cap',
+                accentColor: 'blue',
+                notesOpen: false,
+                notes: '• Focus on hands-on demonstrations rather than abstract theory.\n• Show how to ask effective questions, verify sources, and organize findings.\n• Walk through a live Bible Study prompt workflow using scripture cross-references and historical context.',
+                items: [
+                    { id: 'item-3-1', num: '1', label: 'How to research a topic', icon: 'search', checked: false },
+                    { id: 'item-3-2', num: '2', label: 'How to do Bible Study', icon: 'book-open', checked: false },
+                    { id: 'item-3-3', num: '3', label: 'How to make radio station more productive', icon: 'trending-up', checked: false }
+                ]
+            }
+        ];
+
+        const STORAGE_KEY = 'meeting_agenda_1_state_v2';
+        let agendaState = loadState();
+        let isFocusMode = false;
+
+        // Load saved progress & notes from localStorage if available
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultAgendaData));
+        }
+
+        // Persist state to localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(agendaState));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
+
+        // Render all agenda sections and sub-items
+        function renderAgenda() {
+            const container = document.getElementById('agenda-sections');
+            container.innerHTML = '';
+
+            agendaState.forEach((section) => {
+                const totalSub = section.items.length;
+                const completedSub = section.items.filter(i => i.checked).length;
+                const isSectionComplete = totalSub > 0 && completedSub === totalSub;
+
+                const sectionCard = document.createElement('section');
+                sectionCard.className = `glass-card rounded-2xl p-5 sm:p-7 ${isSectionComplete ? 'section-completed' : ''}`;
+
+                // Section Header HTML
+                const headerHTML = `
+                    <div class="flex flex-wrap items-start sm:items-center justify-between gap-4 pb-4 border-b border-blue-400/15">
+                        <div class="flex items-center gap-3.5 sm:gap-4 cursor-pointer group flex-1 min-w-[240px]" onclick="toggleSection('${section.id}')">
+                            <!-- Section Master Checkbox -->
+                            <button type="button" aria-label="Toggle section ${section.number}" class="custom-checkbox flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center border ${
+                                isSectionComplete
+                                    ? 'bg-gradient-to-br from-cyan-400 to-blue-500 border-cyan-300 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.5)]'
+                                    : 'bg-slate-900/80 border-blue-400/40 text-transparent group-hover:border-cyan-400'
+                            }">
+                                <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                            </button>
+
+                            <!-- Section Icon Badge -->
+                            <div class="hidden xs:flex sm:flex w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600/30 to-indigo-600/30 border border-cyan-400/25 items-center justify-center text-cyan-300 flex-shrink-0">
+                                <i data-lucide="${section.icon}" class="w-5 h-5"></i>
+                            </div>
+
+                            <!-- Section Title -->
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Section ${section.number}</span>
+                                    <span class="text-xs px-2 py-0.5 rounded-full ${
+                                        isSectionComplete
+                                            ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30'
+                                            : 'bg-blue-950/90 text-blue-300/80 border border-blue-400/20'
+                                    }">
+                                        ${completedSub}/${totalSub}
+                                    </span>
+                                </div>
+                                <h2 class="text-lg sm:text-2xl font-bold tracking-tight mt-0.5 transition-colors ${
+                                    isSectionComplete ? 'text-cyan-200' : 'text-white group-hover:text-cyan-100'
+                                }">
+                                    ${section.number}. ${section.title}
+                                </h2>
+                            </div>
+                        </div>
+
+                        <!-- Presenter Notes Toggle Button -->
+                        <button type="button" onclick="toggleSectionNotes('${section.id}')" class="non-focus-ui inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                            section.notesOpen
+                                ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
+                                : 'bg-blue-950/70 hover:bg-blue-900/70 text-blue-200/80 hover:text-white border border-blue-400/20'
+                        }">
+                            <i data-lucide="message-square-plus" class="w-3.5 h-3.5 text-cyan-400"></i>
+                            <span>Presenter Notes</span>
+                            <i data-lucide="${section.notesOpen ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+
+                // Sub-items List HTML
+                const itemsHTML = `
+                    <ol class="mt-4 space-y-2.5 sm:space-y-3">
+                        ${section.items.map(item => `
+                            <li onclick="toggleItem('${section.id}', '${item.id}')" class="sub-item ${item.checked ? 'checked' : ''} rounded-xl p-3.5 sm:px-4 sm:py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none group">
+                                <div class="flex items-center gap-3.5">
+                                    <!-- Item Checkbox -->
+                                    <div class="custom-checkbox flex-shrink-0 w-6 h-6 rounded-md flex items-center justify-center border ${
+                                        item.checked
+                                            ? 'bg-cyan-400 border-cyan-300 text-slate-950 shadow-[0_0_10px_rgba(34,211,238,0.45)]'
+                                            : 'bg-slate-950/80 border-blue-400/35 text-transparent group-hover:border-cyan-400/80'
+                                    }">
+                                        <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                                    </div>
+
+                                    <!-- Item Number Pill -->
+                                    <span class="w-6 h-6 rounded-full bg-blue-900/60 border border-blue-400/25 text-xs font-semibold text-cyan-300 flex items-center justify-center flex-shrink-0">
+                                        ${item.num}
+                                    </span>
+
+                                    <!-- Item Label -->
+                                    <span class="text-base sm:text-lg font-medium transition-all ${
+                                        item.checked
+                                            ? 'text-cyan-200/75 line-through decoration-cyan-400/60 decoration-2'
+                                            : 'text-slate-100 group-hover:text-white'
+                                    }">
+                                        ${item.label}
+                                    </span>
+                                </div>
+
+                                <!-- Right Icon & Status Badge -->
+                                <div class="flex items-center gap-2.5">
+                                    <span class="hidden sm:inline-block text-xs font-medium px-2.5 py-0.5 rounded-full transition-opacity ${
+                                        item.checked
+                                            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 opacity-100'
+                                            : 'text-blue-300/50 opacity-0 group-hover:opacity-100'
+                                    }">
+                                        ${item.checked ? 'Covered' : 'Mark done'}
+                                    </span>
+                                    <div class="w-8 h-8 rounded-lg bg-blue-950/80 border border-blue-400/20 flex items-center justify-center text-blue-300 group-hover:text-cyan-300 group-hover:border-cyan-400/35 transition-colors">
+                                        <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                                    </div>
+                                </div>
+                            </li>
+                        `).join('')}
+                    </ol>
+                `;
+
+                // Expandable Presenter Notes Drawer HTML
+                const notesHTML = `
+                    <div class="non-focus-ui ${section.notesOpen ? 'block' : 'hidden'} mt-4 pt-3.5 border-t border-indigo-400/15">
+                        <label for="notes-${section.id}" class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-2">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="pen-line" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                Talking Points & Live Notes
+                            </span>
+                            <span class="text-[11px] font-normal text-slate-400 normal-case">Auto-saved locally</span>
+                        </label>
+                        <textarea
+                            id="notes-${section.id}"
+                            rows="3"
+                            oninput="updateSectionNotes('${section.id}', this.value)"
+                            placeholder="Add talking points, questions, or action items for this section..."
+                            class="w-full rounded-xl bg-[#040a1d]/80 border border-indigo-400/25 focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none p-3 text-sm text-blue-100 placeholder-slate-500 leading-relaxed resize-y transition-all"
+                        >${section.notes}</textarea>
+                    </div>
+                `;
+
+                sectionCard.innerHTML = headerHTML + itemsHTML + notesHTML;
+                container.appendChild(sectionCard);
+            });
+
+            updateProgressUI();
+            lucide.createIcons();
+        }
+
+        // Toggle an individual sub-item
+        function toggleItem(sectionId, itemId) {
+            const section = agendaState.find(s => s.id === sectionId);
+            if (!section) return;
+            const item = section.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            item.checked = !item.checked;
+            saveState();
+            renderAgenda();
+        }
+
+        // Toggle all items in a section at once
+        function toggleSection(sectionId) {
+            const section = agendaState.find(s => s.id === sectionId);
+            if (!section) return;
+
+            const allChecked = section.items.every(i => i.checked);
+            section.items.forEach(i => {
+                i.checked = !allChecked;
+            });
+
+            saveState();
+            renderAgenda();
+        }
+
+        // Toggle presenter notes visibility for a single section
+        function toggleSectionNotes(sectionId) {
+            const section = agendaState.find(s => s.id === sectionId);
+            if (!section) return;
+
+            section.notesOpen = !section.notesOpen;
+            saveState();
+            renderAgenda();
+        }
+
+        // Expand or collapse all presenter notes at once
+        function toggleAllNotes() {
+            const anyClosed = agendaState.some(s => !s.notesOpen);
+            agendaState.forEach(s => {
+                s.notesOpen = anyClosed;
+            });
+            saveState();
+            renderAgenda();
+        }
+
+        // Update note text and persist
+        function updateSectionNotes(sectionId, value) {
+            const section = agendaState.find(s => s.id === sectionId);
+            if (!section) return;
+
+            section.notes = value;
+            saveState();
+        }
+
+        // Update top progress bar, counters, and completion banner
+        function updateProgressUI() {
+            let totalItems = 0;
+            let completedItems = 0;
+
+            agendaState.forEach(sec => {
+                totalItems += sec.items.length;
+                completedItems += sec.items.filter(i => i.checked).length;
+            });
+
+            const percentage = totalItems === 0 ? 0 : Math.round((completedItems / totalItems) * 100);
+
+            document.getElementById('top-progress-bar').style.width = `${percentage}%`;
+            document.getElementById('progress-text').textContent = `${percentage}%`;
+            document.getElementById('items-count-text').textContent = `(${completedItems}/${totalItems} topics)`;
+
+            // Update "Expand/Collapse Notes" button label
+            const anyClosed = agendaState.some(s => !s.notesOpen);
+            document.getElementById('toggle-notes-all-label').textContent = anyClosed ? 'Expand Notes' : 'Collapse Notes';
+
+            // Show/hide completion banner
+            const banner = document.getElementById('completion-banner');
+            if (percentage === 100) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // Toggle distraction-free Presentation / Focus Mode
+        function toggleFocusMode() {
+            isFocusMode = !isFocusMode;
+            document.body.classList.toggle('focus-mode', isFocusMode);
+
+            const focusLabel = document.getElementById('focus-label');
+            const focusIcon = document.getElementById('focus-icon');
+
+            if (isFocusMode) {
+                focusLabel.textContent = 'Exit Presentation';
+                focusIcon.setAttribute('data-lucide', 'minimize-2');
+            } else {
+                focusLabel.textContent = 'Presentation Mode';
+                focusIcon.setAttribute('data-lucide', 'maximize-2');
+            }
+            lucide.createIcons();
+        }
+
+        // Reset modal controls
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            agendaState = JSON.parse(JSON.stringify(defaultAgendaData));
+            saveState();
+            renderAgenda();
+            closeResetModal();
+        }
+
+        // Copy formatted meeting summary + notes to clipboard
+        function copySummaryToClipboard() {
+            let summaryLines = ['MEETING AGENDA 1 - SUMMARY', '==========================', ''];
+            agendaState.forEach(sec => {
+                summaryLines.push(`${sec.number}. ${sec.title}`);
+                sec.items.forEach(item => {
+                    summaryLines.push(`  [${item.checked ? 'x' : ' '}] ${item.num}. ${item.label}`);
+                });
+                if (sec.notes && sec.notes.trim()) {
+                    summaryLines.push(`  Notes: ${sec.notes.trim().replace(/\n/g, '\n         ')}`);
+                }
+                summaryLines.push('');
+            });
+
+            const textArea = document.createElement('textarea');
+            textArea.value = summaryLines.join('\n');
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                const btnLabel = document.getElementById('copy-btn-label');
+                btnLabel.textContent = 'Copied to Clipboard!';
+                setTimeout(() => {
+                    btnLabel.textContent = 'Copy Meeting Summary';
+                }, 2500);
+            } catch (err) {
+                console.error('Copy failed:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Initialize formatted current date badge & render agenda
+        window.addEventListener('DOMContentLoaded', () => {
+            const dateDisplay = document.getElementById('current-date-display');
+            const options = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+            dateDisplay.textContent = new Date().toLocaleDateString('en-US', options);
+            renderAgenda();
+        });
+    </script>
+</body>
+</html>
